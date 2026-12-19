@@ -1,8 +1,8 @@
 # Linux LPE Auto-Exploit Toolkit 2026 (xpl2026)
                                                   VENI | VIDI | VICI
 
-**Version:** 2.7-universal  
-**Last Updated:** September 9, 2026  
+**Version:** 2.8-universal  
+**Last Updated:** December 20, 2026  
 **Organization:** BOB RESEARCH LABS  
 **Note : The reason i put this exploit into github is because its Free, Hosting is expensive and my wallet can't handle it anymore, Also the Directory Source-Code is the Original and tweaked Source code of each LPE and it might not be complete / good / great / real, All the source code contained in the Directory might be False-Positive. Use the xpl2026.tgz for Auto-root**
 
@@ -27,20 +27,30 @@
 
 ## Overview
 
-The **xpl2026** toolkit is a comprehensive collection of 27 Linux Local Privilege Escalation (LPE) exploits, designed for penetration testing and security research. All exploits are compiled as **fully static binaries** for maximum portability and compatibility across different Linux distributions.
+The **xpl2026** toolkit is a comprehensive collection of 28 Linux Local Privilege Escalation (LPE) exploits, designed for penetration testing and security research. All exploits are compiled as **fully static binaries** for maximum portability and compatibility across different Linux distributions.
 
 ### Key Statistics
 
-- **Total Exploits:** 27
+- **Total Exploits:** 28
 - **Kernel Coverage:** 2.6.x - 7.1.x
-- **Binary Size:** 915KB (main toolkit)
+- **Binary Size:** 919KB (main toolkit)
 - **Architecture:** x86_64 (universal)
 - **Compilation:** Fully static (no dependencies)
 
-### 🆕 Latest Addition (v2.7 - September 9, 2026)
+### 🆕 Latest Addition (v2.8 - December 20, 2026)
+
+**DirtyWrap** (kTLS splice LPE) - Static C port of `dirtywrap.py`:
+- **Binary:** `dirtywrap-static` (~823KB, fully static)
+- **Component:** kernel TLS (kTLS) + TCP splice page-cache overwrite on setuid binaries
+- **Auto mode:** No args → probes `KTLS_OK`, then tries every setuid-root ELF (candidates + scan dirs)
+- **Requirements:** `unshare`, working **TCP ULP tls** (`./dirtywrap-static --probe-ktls` must succeed), at least one SUID root binary
+- **Not viable on:** WSL2 / kernels without kTLS (probe exits 3; menu hides exploit if probe fails)
+- **Technique:** kTLS splice race → corrupt SUID entrypoint shellcode → execute for root shell
+
+### Previous Additions (v2.7 - September 9, 2026)
 
 **ZcopyReaper** (CVE-2026-43502) - Fresh LPE from NebuSec:
-- **Discovered:** September 8, 2026 (1 day old!)
+- **Discovered:** September 8, 2026
 - **Component:** RDS (Reliable Datagram Sockets) zerocopy send path
 - **Kernel Range:** 4.17 - 7.1-rc3 (8 years of kernels!)
 - **Requirements:** RDS module (more common than SCTP, ~30-40% availability)
@@ -85,33 +95,34 @@ All three exploit the same bug class as Dirty COW and Dirty Pipe, corrupting pag
 
 | # | Exploit Name | CVE | Binary | Size | Kernel Range |
 |---|-------------|-----|--------|------|--------------|
-| 1 | **🆕 ZcopyReaper** | CVE-2026-43502 | zcopyreaper-static | 827KB | 4.17 - 7.1-rc3 |
-| 2 | **Dirty Pedit** | CVE-2026-46331 | dirty-pedit-static | 747KB | 5.18 - 7.1-rc7 |
-| 3 | **PACKET_EDIT_MEME** | CVE-2026-46331 | packet-edit-meme-static | 755KB | 5.18 - 7.1 |
-| 4 | **Fragnesia** | CVE-2026-46300 | fragnesia-static | 731KB | 5.x - 7.x |
-| 5 | **Fragnesia v2** | Enhanced version | fragnesia2-static | 827KB | 5.x - 7.x |
-| 6 | **CIFSwitch** | CVE-2026-46243 | cifswitch-static | 1.0MB | 5.x - 7.x |
-| 7 | **Bad Epoll** | CVE-2026-46242 | bad-epoll-static | 1015KB | lts-6.12.67 |
-| 8 | **skb_shift** | CVE-2026-43503 | skb-shift-static | 747KB | 3.9 - 7.1-rc5 |
-| 9 | **GRO Flag Loss** | CVE-2026-43503 | gro-flag-loss-static | 747KB | 3.9 - 7.1-rc5 |
-| 10 | **DirtyClone** | CVE-2026-43503 | dirtyclone-static | 1023KB | 7.1-rc1 - 7.1-rc4 |
-| 11 | **DirtyFrag** | CVE-2026-43284 | dirtyfrag-static | 877KB | 5.x - 7.x |
-| 12 | **Pack2TheRoot** | CVE-2026-41651 | pack2theroot-static | 789KB | All (PackageKit) |
-| 13 | **FUSE OOB** | CVE-2026-31694 | fuse-oob-static | 31KB | 6.15+ |
-| 14 | **DirtyDecrypt** | CVE-2026-31635 | dirtydecrypt-static | 838KB | 5.x - 7.x |
-| 15 | **CopyFail** | CVE-2026-31431 | copyfail-go-static | 2.1MB | 5.x - 7.x |
-| 16 | **IPv6 Frag Escape** | 6.12.x container escape | ipv6-frag-escape-static | 855KB | 6.12.0 - 6.12.x |
-| 17 | **PinTheft** | Page cache exploit | pintheft-static | 834KB | 5.x - 7.x |
-| 18 | **nft UAF** | CVE-2024-1086 | nft-uaf-static | 980KB | 5.x - 6.x |
-| 19 | **OvFS+FUSE** | CVE-2023-0386 | ovfs-fuse-static | 826KB | 5.11+ |
-| 20 | **nft UAF2** | CVE-2022-2586 | nft-uaf2-static | 1.1MB | 5.x - 5.18 |
-| 21 | **DirtyPipe** | CVE-2022-0847 | dirtypipe-static | 806KB | 5.8 - 5.16.11 |
-| 22 | **PwnKit** | CVE-2021-4034 | pwnkit-new-static | 778KB | All (pkexec) |
-| 23 | **Polkit D-Bus** | CVE-2021-3560 | polkit-dbus-static | 830KB | All (polkit) |
-| 24 | **OverlayFS** | CVE-2021-3493 | overlayfs-static | 826KB | 3.x - 5.11 |
-| 24 | **netfilter OOB** | CVE-2021-22555 | netfilter-oob-static | 811KB | 2.6.32 - 5.11 |
-| 25 | **pidfd-race** | CVE-2026-46333 | pidfd-race-static | 923KB | 5.x - 7.x |
-| 26 | **Docker Socket** | Docker escape | docker-sock-static | 821KB | Container |
+| 1 | **ZcopyReaper** | CVE-2026-43502 | zcopyreaper-static | 827KB | 4.17 - 7.1-rc3 |
+| 2 | **🆕 DirtyWrap** | kTLS splice LPE | dirtywrap-static | 823KB | kTLS + vuln kernel |
+| 3 | **Dirty Pedit** | CVE-2026-46331 | dirty-pedit-static | 747KB | 5.18 - 7.1-rc7 |
+| 4 | **PACKET_EDIT_MEME** | CVE-2026-46331 | packet-edit-meme-static | 755KB | 5.18 - 7.1 |
+| 5 | **Fragnesia** | CVE-2026-46300 | fragnesia-static | 731KB | 5.x - 7.x |
+| 6 | **Fragnesia v2** | Enhanced version | fragnesia2-static | 827KB | 5.x - 7.x |
+| 7 | **CIFSwitch** | CVE-2026-46243 | cifswitch-static | 1.0MB | 5.x - 7.x |
+| 8 | **Bad Epoll** | CVE-2026-46242 | bad-epoll-static | 1015KB | lts-6.12.67 |
+| 9 | **skb_shift** | CVE-2026-43503 | skb-shift-static | 747KB | 3.9 - 7.1-rc5 |
+| 10 | **GRO Flag Loss** | CVE-2026-43503 | gro-flag-loss-static | 747KB | 3.9 - 7.1-rc5 |
+| 11 | **DirtyClone** | CVE-2026-43503 | dirtyclone-static | 1023KB | 7.1-rc1 - 7.1-rc4 |
+| 12 | **DirtyFrag** | CVE-2026-43284 | dirtyfrag-static | 877KB | 5.x - 7.x |
+| 13 | **Pack2TheRoot** | CVE-2026-41651 | pack2theroot-static | 789KB | All (PackageKit) |
+| 14 | **FUSE OOB** | CVE-2026-31694 | fuse-oob-static | 31KB | 6.15+ |
+| 15 | **DirtyDecrypt** | CVE-2026-31635 | dirtydecrypt-static | 838KB | 5.x - 7.x |
+| 16 | **CopyFail** | CVE-2026-31431 | copyfail-go-static | 2.1MB | 5.x - 7.x |
+| 17 | **IPv6 Frag Escape** | 6.12.x container escape | ipv6-frag-escape-static | 855KB | 6.12.0 - 6.12.x |
+| 18 | **PinTheft** | Page cache exploit | pintheft-static | 834KB | 5.x - 7.x |
+| 19 | **nft UAF** | CVE-2024-1086 | nft-uaf-static | 980KB | 5.x - 6.x |
+| 20 | **OvFS+FUSE** | CVE-2023-0386 | ovfs-fuse-static | 826KB | 5.11+ |
+| 21 | **nft UAF2** | CVE-2022-2586 | nft-uaf2-static | 1.1MB | 5.x - 5.18 |
+| 22 | **DirtyPipe** | CVE-2022-0847 | dirtypipe-static | 806KB | 5.8 - 5.16.11 |
+| 23 | **PwnKit** | CVE-2021-4034 | pwnkit-new-static | 778KB | All (pkexec) |
+| 24 | **Polkit D-Bus** | CVE-2021-3560 | polkit-dbus-static | 830KB | All (polkit) |
+| 25 | **OverlayFS** | CVE-2021-3493 | overlayfs-static | 826KB | 3.x - 5.11 |
+| 26 | **netfilter OOB** | CVE-2021-22555 | netfilter-oob-static | 811KB | 2.6.32 - 5.11 |
+| 27 | **pidfd-race** | CVE-2026-46333 | pidfd-race-static | 923KB | 5.x - 7.x |
+| 28 | **Docker Socket** | Docker escape | docker-sock-static | 821KB | Container |
 
 ### Additional Files
 
